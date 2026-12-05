@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sottotitoli Facili – Sottotitoli automatici gratis, senza caricare il video</title>
+<meta name="description" content="Trascrivi audio e video e crea sottotitoli SRT in italiano e in altre lingue. Gratis, senza limiti di minuti e senza caricare i file: l'intelligenza artificiale gira nel tuo browser.">
+<meta name="theme-color" content="#14161c">
+<meta property="og:title" content="Sottotitoli Facili – Sottotitoli automatici gratis e privati">
+<meta property="og:description" content="Trascrizione e sottotitoli SRT con l'intelligenza artificiale, direttamente nel browser. Nessun limite di minuti, nessun caricamento del video.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://freeshelf-it.github.io/sottotitoli-facili/">
+<meta property="og:image" content="https://freeshelf-it.github.io/sottotitoli-facili/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sottotitoli Facili: sottotitoli automatici gratis e privati">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<script src="coi-serviceworker.js"></script>
+<style>
+:root {
+  --schermo: #14161c;
+  --inchiostro: #1b1f2a;
+  --tenue: #5d6473;
+  --fondo: #f3f4f7;
+  --carta: #ffffff;
+  --bordo: #d9dce3;
+  --giallo: #ffd23f;
+  --giallo-scuro: #e6b800;
+  --verde: #2e7d5b;
+  --rosso: #b8432f;
+  --raggio: 14px;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--ui); background: var(--fondo); color: var(--inchiostro); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--giallo); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.contenitore { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+.testata { background: var(--schermo); color: #fff; }
+.testata .contenitore { display: flex; align-items: center; gap: 12px; height: 64px; }
+.marchio { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; }
+.marchio svg { width: 34px; height: 34px; }
+.marchio b { display: block; font-size: 1.12rem; line-height: 1.1; }
+.marchio small { color: #a9aebb; font-size: .76rem; }
+.testata .spazio { flex: 1; }
+.distintivo { font-size: .8rem; color: #e3e5ea; border: 1px solid #3a3e4a; border-radius: 999px; padding: 5px 11px; }
+
+/* Apertura con lo "schermo": l'elemento che si ricorda */
+.apertura { background: var(--schermo); color: #fff; padding: 36px 0 44px; }
+.apertura .griglia { display: grid; grid-template-columns: 1fr 1.05fr; gap: 40px; align-items: center; }
+.apertura h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.05; margin: 0 0 14px; letter-spacing: -.025em; }
+.apertura p { color: #c5c9d3; font-size: 1.1rem; margin: 0; max-width: 46ch; }
+.punti { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; color: #e3e5ea; }
+.punti li::before { content: "✓"; color: var(--giallo); font-weight: 800; margin-right: 8px; }
+.tv { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: radial-gradient(120% 90% at 30% 20%, #3b4357 0%, #20242f 55%, #15171d 100%); box-shadow: 0 20px 50px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.06); }
+.tv::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 2px, transparent 2px 4px); }
+.sagoma { position: absolute; left: 50%; bottom: 0; width: 34%; transform: translateX(-50%); }
+.didascalia { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: 86%; text-align: center; }
+.didascalia span { background: rgba(0,0,0,.72); color: var(--giallo); font-weight: 700; font-size: clamp(1rem, 2.1vw, 1.45rem); line-height: 1.5; padding: 3px 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* Banco */
+.banco { padding: 28px 0 60px; }
+.deposito { border: 2.5px dashed #b5bac6; border-radius: 18px; background: var(--carta); padding: 40px 20px; text-align: center; cursor: pointer; }
+.deposito.sopra { border-color: var(--inchiostro); background: #fff9e0; }
+.deposito b { display: block; font-size: 1.2rem; margin-bottom: 4px; }
+.deposito span { color: var(--tenue); }
+.bottone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 750; cursor: pointer; background: var(--giallo); color: #1b1f2a; text-decoration: none; }
+.bottone:hover { background: var(--giallo-scuro); }
+.bottone:disabled { background: #d3d6dd; color: #6b7180; cursor: not-allowed; }
+.bottone.scuro { background: var(--inchiostro); color: #fff; }
+.bottone.scuro:hover { background: #000; }
+.bottone.chiaro { background: var(--carta); box-shadow: inset 0 0 0 1.5px var(--bordo); }
+.bottone.chiaro:hover { box-shadow: inset 0 0 0 1.5px var(--inchiostro); }
+.bottone.largo { width: 100%; }
+.bottone.piccolo { padding: 7px 12px; font-size: .88rem; border-radius: 9px; }
+.deposito .bottone { margin-top: 14px; }
+
+.piano { display: grid; grid-template-columns: 1fr 340px; gap: 22px; align-items: start; }
+.lettore { background: #000; border-radius: 16px; overflow: hidden; }
+.lettore video { display: block; width: 100%; max-height: 62vh; background: #000; }
+.lettore audio { display: block; width: 100%; }
+.lettore .solo-audio { padding: 26px 20px 14px; color: #c5c9d3; }
+.lettore .solo-audio b { color: #fff; display: block; font-size: 1.05rem; margin-bottom: 10px; }
+.didascalia-audio { min-height: 58px; text-align: center; padding: 10px 16px 18px; }
+.didascalia-audio span { background: rgba(255,255,255,.08); color: var(--giallo); font-weight: 700; font-size: 1.2rem; padding: 3px 10px; }
+video::cue { background: rgba(0,0,0,.72); color: #ffd23f; font-weight: 700; font-family: var(--ui); }
+.file-info { display: flex; justify-content: space-between; gap: 10px; color: var(--tenue); font-size: .9rem; margin: 10px 2px 0; flex-wrap: wrap; }
+
+.opzioni { background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 18px; display: grid; gap: 14px; position: sticky; top: 16px; }
+.opzioni h3 { margin: 0; font-size: 1.05rem; }
+label.campo { display: grid; gap: 5px; font-size: .86rem; font-weight: 650; }
+select, input[type="text"] { width: 100%; padding: 9px 11px; border: 1.5px solid var(--bordo); border-radius: 10px; background: #fff; font-size: .95rem; }
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--inchiostro); box-shadow: 0 0 0 3px rgba(255,210,63,.45); }
+.scelte { display: grid; gap: 6px; }
+.scelta { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--bordo); border-radius: 11px; padding: 10px 12px; cursor: pointer; font-size: .92rem; }
+.scelta:has(input:checked) { border-color: var(--inchiostro); background: #fff9e0; }
+.scelta input { margin-top: 3px; accent-color: var(--inchiostro); }
+.scelta small { display: block; color: var(--tenue); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; }
+.check input { margin-top: 3px; accent-color: var(--inchiostro); }
+.nota { font-size: .84rem; color: var(--tenue); margin: 0; }
+
+.progresso { display: grid; gap: 10px; }
+.fase { display: grid; gap: 5px; font-size: .9rem; }
+.fase .riga { display: flex; justify-content: space-between; gap: 8px; }
+.fase.attesa { color: #9aa0ad; }
+.binario { height: 8px; background: #e7e9ee; border-radius: 99px; overflow: hidden; }
+.binario i { display: block; height: 100%; width: 0; background: var(--inchiostro); border-radius: 99px; transition: width .3s; }
+.fase.fatta .binario i { background: var(--verde); }
+
+/* Editor dei sottotitoli */
+.editor { margin-top: 22px; }
+.editor-testa { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.editor-testa h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+.esporta { display: flex; gap: 6px; flex-wrap: wrap; }
+.segmenti { display: grid; gap: 6px; }
+.seg { display: grid; grid-template-columns: 118px 1fr auto; gap: 10px; align-items: start; background: var(--carta); border: 1px solid var(--bordo); border-radius: 12px; padding: 8px 10px; }
+.seg.attivo { border-color: var(--inchiostro); box-shadow: inset 4px 0 0 var(--giallo); }
+.seg .tempo { border: 0; background: var(--fondo); border-radius: 8px; padding: 6px 8px; font-variant-numeric: tabular-nums; font-size: .82rem; cursor: pointer; text-align: left; line-height: 1.35; }
+.seg .tempo:hover { background: #fff3c4; }
+.seg textarea { width: 100%; border: 1.5px solid transparent; border-radius: 8px; padding: 6px 8px; resize: vertical; min-height: 38px; font-size: .98rem; line-height: 1.4; background: transparent; }
+.seg textarea:hover { border-color: var(--bordo); }
+.seg .togli { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--bordo); background: #fff; cursor: pointer; color: var(--tenue); }
+.seg .togli:hover { color: var(--rosso); border-color: var(--rosso); }
+.esito { background: #e5f2eb; border: 1px solid #b7dcc6; color: #1e5a40; border-radius: 12px; padding: 12px 14px; font-size: .92rem; }
+.errore { background: #fbe7e4; border: 1px solid #f0b9b3; color: #7d211b; border-radius: 12px; padding: 12px 14px; font-size: .92rem; }
+
+.come { padding: 10px 0 40px; }
+.come h2 { font-size: 1.35rem; margin: 0 0 14px; }
+.passi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: p; }
+.passo { background: var(--carta); border: 1px solid var(--bordo); border-radius: var(--raggio); padding: 18px; }
+.passo::before { counter-increment: p; content: counter(p); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--schermo); color: var(--giallo); font-weight: 800; margin-bottom: 10px; }
+.passo b { display: block; margin-bottom: 4px; }
+.passo span { color: var(--tenue); font-size: .93rem; }
+.piede { border-top: 1px solid var(--bordo); padding: 22px 0 40px; color: var(--tenue); font-size: .88rem; }
+.piede a { color: inherit; }
+
+@media (max-width: 900px) {
+  .apertura .griglia, .piano, .passi { grid-template-columns: 1fr; }
+  .opzioni { position: static; }
+  .distintivo { display: none; }
+  .seg { grid-template-columns: 1fr auto; }
+  .seg .tempo { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="testata">
+  <div class="contenitore">
+    <a class="marchio" href="./">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="5" width="30" height="21" rx="4" fill="#2a2e3a" stroke="#4a4f5e"/><rect x="7" y="17" width="20" height="5" rx="1.5" fill="#ffd23f"/><rect x="12" y="28" width="10" height="2.4" rx="1.2" fill="#4a4f5e"/></svg>
+      <span><b>Sottotitoli Facili</b><small>di FreeShelf</small></span>
+    </a>
+    <span class="spazio"></span>
+    <span class="distintivo">Il tuo video non viene caricato</span>
+  </div>
+</header>
+
+<section class="apertura" id="apertura">
+  <div class="contenitore griglia">
+    <div>
+      <h1>Sottotitoli automatici, gratis e privati.</h1>
+      <p>Carica un video o un audio: l'intelligenza artificiale lo trascrive e crea i sottotitoli, direttamente sul tuo computer.</p>
+      <ul class="punti">
+        <li>Nessun limite di minuti, nessun abbonamento</li>
+        <li>Italiano e altre 90 lingue, anche con traduzione in inglese</li>
+        <li>File SRT pronti per YouTube, CapCut, Premiere e lettori video</li>
+      </ul>
+      <button class="bottone" type="button" id="inizia" style="margin-top:22px">Scegli il video o l'audio</button>
+    </div>
+    <div class="tv" aria-hidden="true">
+      <svg class="sagoma" viewBox="0 0 200 180"><circle cx="100" cy="62" r="38" fill="#4b5468"/><path d="M20 180c4-52 40-78 80-78s76 26 80 78z" fill="#4b5468"/></svg>
+      <div class="didascalia"><span id="frase-demo">Così chi guarda senza audio capisce tutto.</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="banco">
+  <div class="contenitore">
+    <div class="deposito" id="deposito" tabindex="0" role="button">
+      <b>Trascina qui il video o l'audio</b>
+      <span>MP4, MOV, WebM, MP3, M4A, WAV… fino a circa 30 minuti</span><br>
+      <span class="bottone" aria-hidden="true">Scegli dal dispositivo</span>
+    </div>
+    <input type="file" id="scegli" accept="video/*,audio/*" hidden>
+
+    <div class="piano" id="piano" hidden>
+      <div>
+        <div class="lettore" id="lettore"></div>
+        <div class="file-info"><span id="info-file"></span><button class="bottone chiaro piccolo" type="button" id="cambia">Cambia file</button></div>
+        <div class="editor" id="editor" hidden>
+          <div class="editor-testa">
+            <h2>I sottotitoli</h2>
+            <div class="esporta">
+              <button class="bottone piccolo" type="button" data-esporta="srt">Scarica SRT</button>
+              <button class="bottone chiaro piccolo" type="button" data-esporta="vtt">VTT</button>
+              <button class="bottone chiaro piccolo" type="button" data-esporta="txt">Testo</button>
+              <button class="bottone chiaro piccolo" type="button" id="copia">Copia il testo</button>
+            </div>
+          </div>
+          <p class="nota" style="margin-bottom:10px">Clicca sull'orario per sentire quel punto. Correggi le parole direttamente nel riquadro: l'anteprima sul video si aggiorna subito.</p>
+          <div class="segmenti" id="segmenti"></div>
+        </div>
+      </div>
+      <aside class="opzioni" id="opzioni">
+        <h3>Opzioni</h3>
+        <label class="campo">Lingua parlata<select id="lingua">
+          <option value="italian">Italiano</option><option value="">Riconosci da solo</option><option value="english">Inglese</option><option value="spanish">Spagnolo</option>
+          <option value="french">Francese</option><option value="german">Tedesco</option><option value="portuguese">Portoghese</option><option value="romanian">Rumeno</option>
+          <option value="albanian">Albanese</option><option value="arabic">Arabo</option><option value="ukrainian">Ucraino</option><option value="russian">Russo</option>
+          <option value="polish">Polacco</option><option value="chinese">Cinese</option><option value="hindi">Hindi</option><option value="bengali">Bengalese</option>
+          <option value="tagalog">Filippino</option><option value="dutch">Olandese</option><option value="greek">Greco</option><option value="turkish">Turco</option>
+        </select></label>
+        <label class="campo">Cosa vuoi ottenere<select id="compito"><option value="transcribe">Sottotitoli nella stessa lingua</option><option value="translate">Sottotitoli tradotti in inglese</option></select></label>
+        <div class="scelte" role="radiogroup" aria-label="Precisione">
+          <label class="scelta"><input type="radio" name="precisione" value="veloce" checked><span>Veloce<small>buona per voci chiare. Download unico di circa 80 MB</small></span></label>
+          <label class="scelta"><input type="radio" name="precisione" value="preciso"><span>Precisa<small>meno errori, circa 3 volte più lenta. Download unico di circa 250 MB</small></span></label>
+        </div>
+        <label class="check"><input type="checkbox" id="brevi" checked> Righe brevi, adatte ai video per i social</label>
+        <button class="bottone scuro largo" type="button" id="vai">Crea i sottotitoli</button>
+        <div class="progresso" id="progresso" hidden>
+          <div class="fase" id="fase-modello"><div class="riga"><span>1. Preparo l'intelligenza artificiale</span><b id="perc-modello"></b></div><div class="binario"><i id="bar-modello"></i></div></div>
+          <div class="fase attesa" id="fase-testo"><div class="riga"><span>2. Ascolto e trascrivo</span><b id="perc-testo"></b></div><div class="binario"><i id="bar-testo"></i></div></div>
+          <p class="nota" id="stima"></p>
+        </div>
+        <div id="stato"></div>
+        <p class="nota">La prima volta il browser scarica il modello Whisper da Hugging Face e lo tiene in memoria per le volte successive. Il tuo video invece non viene mai inviato: resta sul tuo dispositivo.</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<section class="come">
+  <div class="contenitore">
+    <h2>Come funziona</h2>
+    <div class="passi">
+      <div class="passo"><b>Scegli il file</b><span>Un video dal telefono o dal computer, un vocale, un'intervista, una lezione registrata.</span></div>
+      <div class="passo"><b>Lascia lavorare l'AI</b><span>Whisper, il modello di riconoscimento vocale di OpenAI, ascolta e scrive, tutto dentro il tuo browser.</span></div>
+      <div class="passo"><b>Correggi e scarica</b><span>Sistemi le parole sbagliate guardando l'anteprima, poi scarichi il file SRT o il testo.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="piede">
+  <div class="contenitore">
+    Sottotitoli Facili fa parte di <a href="https://freeshelf-it.github.io">FreeShelf</a>, programmi gratis per tutti. Codice aperto su <a href="https://github.com/Freeshelf-it/sottotitoli-facili">GitHub</a>. Usa Whisper (OpenAI, licenza MIT) tramite Transformers.js di Hugging Face. La trascrizione automatica può contenere errori: rileggi sempre i sottotitoli. Fornito "così com'è", senza garanzie.
+  </div>
+</footer>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const MB = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toLocaleString("it-IT", { maximumFractionDigits: n < 10485760 ? 1 : 0 }) + " MB";
+
+/* Frasi d'esempio sullo schermo dell'apertura */
+const FRASI = ["Così chi guarda senza audio capisce tutto.", "Funziona anche con le interviste e le lezioni.", "E il tuo video non lascia mai il computer."];
+let f = 0; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { f = (f + 1) % FRASI.length; $("#frase-demo").textContent = FRASI[f]; }, 3200);
+
+let file = null, urlMedia = null, audio16k = null, segmenti = [], media = null, durata = 0;
+let worker = null;
+
+/* ---------- Scelta del file ---------- */
+const deposito = $("#deposito");
+deposito.onclick = () => $("#scegli").click();
+deposito.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#scegli").click(); } };
+["dragenter", "dragover"].forEach((t) => deposito.addEventListener(t, (e) => { e.preventDefault(); deposito.classList.add("sopra"); }));
+["dragleave", "drop"].forEach((t) => deposito.addEventListener(t, (e) => { e.preventDefault(); deposito.classList.remove("sopra"); }));
+deposito.addEventListener("drop", (e) => e.dataTransfer.files[0] && apri(e.dataTransfer.files[0]));
+$("#scegli").onchange = (e) => { if (e.target.files[0]) apri(e.target.files[0]); e.target.value = ""; };
+$("#cambia").onclick = () => $("#scegli").click();
+$("#inizia").onclick = () => $("#scegli").click();
+
+function apri(f) {
+  if (!/^(video|audio)\//.test(f.type) && !/\.(mp4|mov|m4a|mp3|wav|webm|ogg|aac|flac|mkv)$/i.test(f.name)) { alert("Scegli un file video o audio."); return; }
+  file = f; audio16k = null; segmenti = [];
+  if (urlMedia) URL.revokeObjectURL(urlMedia);
+  urlMedia = URL.createObjectURL(f);
+  const video = f.type.startsWith("video/") || /\.(mp4|mov|webm|mkv)$/i.test(f.name);
+  $("#lettore").innerHTML = video
+    ? `<video id="media" src="${urlMedia}" controls playsinline></video>`
+    : `<div class="solo-audio"><b>${esc(f.name)}</b><audio id="media" src="${urlMedia}" controls></audio></div><div class="didascalia-audio"><span id="riga-audio"></span></div>`;
+  media = $("#media");
+  media.onloadedmetadata = () => { durata = media.duration || 0; aggiornaInfo(); };
+  media.ontimeupdate = evidenzia;
+  aggiornaInfo();
+  deposito.hidden = true; $("#apertura").hidden = true; $("#piano").hidden = false;
+  $("#editor").hidden = true; $("#progresso").hidden = true; $("#stato").innerHTML = ""; $("#vai").disabled = false; $("#vai").textContent = "Crea i sottotitoli";
+  window.scrollTo(0, 0);
+}
+function aggiornaInfo() {
+  const min = durata ? `${Math.floor(durata / 60)}:${String(Math.round(durata % 60)).padStart(2, "0")} min` : "";
+  $("#info-file").textContent = [file?.name, min, file ? MB(file.size) : ""].filter(Boolean).join(", ");
+}
+
+/* L'audio viene estratto e convertito a 16.000 campioni al secondo, come vuole Whisper */
+async function estraiAudio() {
+  const dati = await file.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let buf;
+  try { buf = await ctx.decodeAudioData(dati); }
+  catch { throw new Error("Non riesco a leggere l'audio di questo file. Prova a convertirlo in MP4 o MP3."); }
+  finally { ctx.close?.(); }
+  if (buf.duration > 45 * 60) throw new Error("Il file è più lungo di 45 minuti: dividilo in parti più corte per non esaurire la memoria del browser.");
+  const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+
+/* ---------- Trascrizione ---------- */
+$("#vai").onclick = async () => {
+  $("#vai").disabled = true; $("#stato").innerHTML = ""; $("#progresso").hidden = false;
+  fase("modello", 0, ""); fase("testo", null, "");
+  try {
+    if (!audio16k) { $("#stima").textContent = "Estraggo l'audio dal file…"; audio16k = await estraiAudio(); }
+  } catch (e) { errore(e.message); return; }
+  const secondi = audio16k.length / 16000;
+  if (!worker) worker = new Worker("worker.js", { type: "module" });
+  const precisione = document.querySelector("[name=precisione]:checked").value;
+  const t0 = performance.now(); let tInizio = 0;
+  $("#stima").textContent = "";
+  worker.onmessage = ({ data }) => {
+    if (data.tipo === "download") { fase("modello", data.fatti / data.tot, `${MB(data.fatti)} di ${MB(data.tot)}`); }
+    if (data.tipo === "pronto") { fase("modello", 1, "pronto", true); fase("testo", 0, "0%"); tInizio = performance.now(); $("#stima").textContent = `Sto ascoltando ${Math.round(secondi / 60) || 1} minuti di audio. Puoi lasciare la pagina aperta e fare altro.`; }
+    if (data.tipo === "avanzamento") {
+      fase("testo", data.fatto, Math.round(data.fatto * 100) + "%");
+      const passati = (performance.now() - tInizio) / 1000;
+      if (data.fatto < 1 && data.fatto > 0) { const resto = passati / data.fatto * (1 - data.fatto); $("#stima").textContent = `Mancano circa ${resto < 90 ? Math.max(5, Math.round(resto / 5) * 5) + " secondi" : Math.round(resto / 60) + " minuti"}.`; }
+      segmenti = sistema(data.segmenti); mostraSegmenti();
+    }
+    if (data.tipo === "fine") {
+      segmenti = sistema(data.segmenti); mostraSegmenti();
+      fase("testo", 1, "fatto", true);
+      const tempo = Math.round((performance.now() - t0) / 1000);
+      $("#stima").textContent = "";
+      $("#stato").innerHTML = `<div class="esito">Fatto in ${tempo < 90 ? tempo + " secondi" : Math.round(tempo / 60) + " minuti"}: ${segmenti.length} sottotitoli. Rileggili, poi premi <b>Scarica SRT</b>.</div>`;
+      $("#vai").disabled = false; $("#vai").textContent = "Rifai con altre opzioni";
+      if (!segmenti.length) $("#stato").innerHTML = `<div class="errore">Non ho sentito parole in questo file. Controlla che l'audio non sia muto o prova la precisione "Precisa".</div>`;
+    }
+    if (data.tipo === "errore") errore(/fetch|network|Failed/i.test(data.messaggio) ? "Non riesco a scaricare il modello: controlla la connessione a internet e riprova. Serve solo la prima volta." : "Errore durante la trascrizione: " + data.messaggio);
+  };
+  const copia = audio16k.slice();   // l'originale resta per poter rifare con altre opzioni
+  worker.postMessage({ tipo: "trascrivi", audio: copia, precisione, lingua: $("#lingua").value || null, compito: $("#compito").value }, [copia.buffer]);
+};
+function fase(nome, v, testo, fatta) {
+  const el = $(`#fase-${nome}`); el.classList.toggle("attesa", v === null); el.classList.toggle("fatta", !!fatta);
+  $(`#bar-${nome}`).style.width = (v === null ? 0 : Math.round(v * 100)) + "%"; $(`#perc-${nome}`).textContent = testo;
+}
+function errore(t) { $("#stato").innerHTML = `<div class="errore">${esc(t)}</div>`; $("#vai").disabled = false; $("#progresso").hidden = true; }
+
+/* Righe brevi: i segmenti lunghi vengono spezzati, con tempi proporzionali alla lunghezza */
+function sistema(lista) {
+  const max = $("#brevi").checked ? 42 : 84, out = [];
+  for (const s of lista) {
+    const parole = s.testo.split(/\s+/); const pezzi = []; let riga = "";
+    for (const p of parole) { if ((riga + " " + p).trim().length > max && riga) { pezzi.push(riga); riga = p; } else riga = (riga + " " + p).trim(); }
+    if (riga) pezzi.push(riga);
+    const tot = pezzi.reduce((t, x) => t + x.length, 0) || 1; let t = s.inizio;
+    for (const x of pezzi) { const d = (s.fine - s.inizio) * x.length / tot; out.push({ inizio: t, fine: t + d, testo: x }); t += d; }
+  }
+  return out;
+}
+
+/* ---------- Editor ---------- */
+const orario = (s, sep = ",") => { const ms = Math.round(s * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), sec = Math.floor(ms % 60000 / 1000); return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}${sep}${String(ms % 1000).padStart(3, "0")}`; };
+const breve = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+function mostraSegmenti() {
+  $("#editor").hidden = false;
+  $("#segmenti").innerHTML = segmenti.map((s, i) => `
+    <div class="seg" data-i="${i}">
+      <button class="tempo" type="button" data-salta="${i}" title="Ascolta da qui">${breve(s.inizio)} → ${breve(s.fine)}</button>
+      <textarea rows="1" data-i="${i}" aria-label="Sottotitolo ${i + 1}">${esc(s.testo)}</textarea>
+      <button class="togli" type="button" data-togli="${i}" aria-label="Elimina sottotitolo">✕</button>
+    </div>`).join("");
+  aggiornaTraccia();
+}
+$("#segmenti").addEventListener("input", (e) => { const i = e.target.dataset.i; if (i !== undefined) { segmenti[i].testo = e.target.value; aggiornaTraccia(); } });
+$("#segmenti").addEventListener("click", (e) => {
+  const s = e.target.closest("[data-salta]"); if (s && media) { media.currentTime = segmenti[s.dataset.salta].inizio + .01; media.play?.(); }
+  const t = e.target.closest("[data-togli]"); if (t) { segmenti.splice(+t.dataset.togli, 1); mostraSegmenti(); }
+});
+function vtt() { return "WEBVTT\n\n" + segmenti.map((s) => `${orario(s.inizio, ".")} --> ${orario(s.fine, ".")}\n${s.testo}`).join("\n\n") + "\n"; }
+function srt() { return segmenti.map((s, i) => `${i + 1}\n${orario(s.inizio)} --> ${orario(s.fine)}\n${s.testo}`).join("\n\n") + "\n"; }
+let urlTraccia = null;
+function aggiornaTraccia() {
+  if (!media || media.tagName !== "VIDEO") return;
+  if (urlTraccia) URL.revokeObjectURL(urlTraccia);
+  urlTraccia = URL.createObjectURL(new Blob([vtt()], { type: "text/vtt" }));
+  media.querySelectorAll("track").forEach((t) => t.remove());
+  const tr = document.createElement("track"); tr.kind = "subtitles"; tr.label = "Sottotitoli"; tr.srclang = "it"; tr.src = urlTraccia; tr.default = true;
+  media.appendChild(tr); tr.track.mode = "showing";
+}
+function evidenzia() {
+  const t = media.currentTime; const i = segmenti.findIndex((s) => t >= s.inizio && t < s.fine);
+  document.querySelectorAll(".seg.attivo").forEach((x) => x.classList.remove("attivo"));
+  if (i >= 0) document.querySelector(`.seg[data-i="${i}"]`)?.classList.add("attivo");
+  const r = $("#riga-audio"); if (r) r.textContent = i >= 0 ? segmenti[i].testo : "";
+}
+
+/* ---------- Esportazione ---------- */
+function scarica(testo, nome, tipo) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo], { type: tipo })); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+const base = () => (file?.name || "sottotitoli").replace(/\.[^.]+$/, "");
+const testoSemplice = () => segmenti.map((s) => s.testo).join(" ").replace(/\s+/g, " ").replace(/([.!?]) /g, "$1\n").trim() + "\n";
+document.querySelectorAll("[data-esporta]").forEach((b) => b.onclick = () => {
+  const t = b.dataset.esporta;
+  if (t === "srt") scarica(srt(), base() + ".srt", "application/x-subrip");
+  if (t === "vtt") scarica(vtt(), base() + ".vtt", "text/vtt");
+  if (t === "txt") scarica(testoSemplice(), base() + ".txt", "text/plain");
+});
+$("#copia").onclick = async () => { try { await navigator.clipboard.writeText(testoSemplice()); $("#copia").textContent = "Copiato!"; setTimeout(() => ($("#copia").textContent = "Copia il testo"), 1800); } catch { alert("Non riesco a copiare: usa \"Testo\" per scaricarlo."); } };
+
+/* per i test automatici */
+window.__sottotitoli = { apri, get segmenti() { return segmenti; }, srt, vtt };
+</script>
+</body>
+</html>
